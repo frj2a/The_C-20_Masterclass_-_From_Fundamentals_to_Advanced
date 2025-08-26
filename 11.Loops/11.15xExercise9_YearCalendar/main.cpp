@@ -39,6 +39,7 @@ int gaussEaster(int Y)  // returns weekday for first day of the year [1 : Monday
     E = (int)(2 * B + 4 * C + 6 * D + N) % 7;
     int days = (int)(22 + D + E);
 
+    std::cout << "Easter on ";
     // A corner case,
     // when D is 29
     if ((D == 29) && (E == 6)) {
@@ -156,7 +157,7 @@ int main() {
             int day{1};
             int column{1};
             while (column < firstDay) {
-                std::cout << std::right << std::setw(7) << "." ;
+                std::cout << std::right << std::setw(7) << " " ;
                 column++;
             }
             while (day <= days) {
