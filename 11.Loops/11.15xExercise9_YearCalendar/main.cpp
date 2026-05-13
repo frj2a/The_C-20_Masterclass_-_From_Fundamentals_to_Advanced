@@ -2,7 +2,11 @@
 #include <iomanip>
 #include <vector>
 #include <string>
+#include <format>
 #include <math.h>
+#include <chrono>
+#include <locale>
+#include <stdexcept>
 
 
 /*
@@ -37,14 +41,14 @@ int gaussEaster(int Y)  // returns weekday for first day of the year [1 : Monday
     N = (int)(4 + P - (floor)(P / 4)) % 7;
     D = (int)(19 * A + M) % 30;
     E = (int)(2 * B + 4 * C + 6 * D + N) % 7;
-    int days = (int)(22 + D + E);
+    int day = (int)(22 + D + E);
 
     std::cout << "Easter on ";
     // A corner case,
     // when D is 29
     if ((D == 29) && (E == 6)) {
         month = 4;
-        days = 19;
+        day = 19;
         std::cout << Y << "-04-19";
         // return;
     } else {
@@ -52,22 +56,22 @@ int gaussEaster(int Y)  // returns weekday for first day of the year [1 : Monday
         // when D is 28
         if ((D == 28) && (E == 6)) {
             month = 4;
-            days = 18;
+            day = 18;
             std::cout << Y << "-04-18" << std::endl;
             // return;
         } else {
-            // If days > 31, move to April
+            // If day > 31, move to April
             // April = 4th Month
-            if (days > 31) {
+            if (day > 31) {
                 month = 4;
-                days -= 31;
-                std::cout << Y << "-04-" << days << std::endl;
+                day -= 31;
+                std::cout << Y << "-04-" << std::setfill('0') << std::setw(2) << day << std::endl << std::setfill(' ') << std::setw(0);
                 // return;
             } else {
                 // Otherwise, stay on March
                 // March = 3rd Month
                 month = 3;
-                std::cout << Y << "-03-" << days << std::endl;
+                std::cout << Y << "-03-" << std::setfill('0') << std::setw(2) << day << std::endl << std::setfill(' ') << std::setw(0);
             }
         }
     }
@@ -76,10 +80,10 @@ int gaussEaster(int Y)  // returns weekday for first day of the year [1 : Monday
     int week_day{};
     switch (month) {
         case 3:
-            week_day = 7 - ( ( 31 + 28 + leap + days) % 7 ) + 1 ;
+            week_day = 7 - ( ( 31 + 28 + leap + day) % 7 ) + 1 ;
             break;
         case 4:
-            week_day = 7 - ( ( 31 + 28 + 31 + leap + days) % 7 ) + 1;
+            week_day = 7 - ( ( 31 + 28 + 31 + leap + day) % 7 ) + 1;
             break;
         default:
             std::cerr << "Error in first day of year weekday calculation." << std::endl;
@@ -122,7 +126,10 @@ int main() {
     int year{};
     int firstDay{};
     std::cout << "Enter a year : ";
-    std::cin >> year;
+    if (!(std::cin >> year)) {
+        std::cerr << "Invalid input.\n";
+        return 1;
+    }
 
     /*  Tests 
     firstDay = gaussEaster(2020);
@@ -139,6 +146,45 @@ int main() {
 
     firstDay = gaussEaster(year);
     std::cout << "First day week day calculated: " << firstDay << std::endl;
+
+    // 1. Construct the date and get the weekday
+    std::chrono::year target_year{year};
+    auto first_day = target_year / std::chrono::January / std::chrono::day{1};
+    std::chrono::weekday wd_first_day{std::chrono::sys_days{first_day}};    
+    // std::cout << "The first day of " << static_cast<int>(target_year) 
+    //           << " is a " << wd_first_day << ".\n";
+
+// Create a locale variable to hold our successful locale
+    std::locale active_locale;
+
+    try {
+        // Attempt 1: The standard C++ way (will likely throw on MinGW)
+        active_locale = std::locale(""); 
+    } 
+    catch (const std::runtime_error&) {
+        try {
+            // Attempt 2: MinGW Workaround. 
+            // Force a POSIX locale string that MinGW libstdc++ actually understands.
+            active_locale = std::locale("pt_BR.UTF-8"); 
+            
+            // Note: If you want English, use "en_US.UTF-8"
+            // If you want Spanish, use "es_ES.UTF-8"
+        } 
+        catch (const std::runtime_error&) {
+            // Attempt 3: Ultimate Fallback.
+            // If even the manual string fails, fall back to the safe "C" (English) locale 
+            // so the program at least runs instead of crashing.
+            active_locale = std::locale::classic();
+            std::cerr << "[Warning: Localized language unavailable. Defaulting to English.]\n";
+        }
+    }
+
+    // Now format the string using whichever locale succeeded
+    std::string localized_wd = std::format(active_locale, "{:L%A}", wd_first_day);
+    
+    std::cout << "The first day of " << year 
+              << " is a " << localized_wd << ".\n";
+
 
     /*  Not needed anymore
     std::cout << "Enter the first day of the year [1 : Monday,..., 7 : Sunday] : ";
@@ -354,3 +400,4 @@ int main()
     return 0;
 }
 */
+
