@@ -9,21 +9,7 @@
 #include <stdexcept>
 
 
-/*
-2020 - is  leap  and  the  first day of the year is Wednesday (3)
-2021 - is not leap and the first day of the year is Fryday (5)
-2022 - is not leap and the first day of the year is Saturday (6)
-2023 - is not leap and the first day of the year is Sunday (7)
-2024 - is  leap  and  the  first day of the year is Monday (1)
-2025 - is not leap and the first day of the year is Wednesday (3)
-2026 - is not leap and the first day of the year is Thursday (4)
-2027 - is not leap and the first day of the year is Friday (5)
-2028 - is  leap  and  the  first day of the year is Saturday (6)
-2029 - is  leap  and  the  first day of the year is Monday (1)
-*/
-
-
-int gaussEaster(int Y)  // returns weekday for first day of the year [1 : Monday,..., 7 : Sunday]
+int gaussEasterFirstWeekDay(int Y)  // returns weekday for first day of the year [1 : Monday,..., 7 : Sunday]
 {
     int first_months[] {31, 28, 31, 30};
     float A, B, C, P, Q, M, N, D, E;
@@ -132,26 +118,41 @@ int main() {
     }
 
     /*  Tests 
-    firstDay = gaussEaster(2020);
-    firstDay = gaussEaster(2021);
-    firstDay = gaussEaster(2022);
-    firstDay = gaussEaster(2023);
-    firstDay = gaussEaster(2024);
-    firstDay = gaussEaster(2025);
-    firstDay = gaussEaster(2026);
-    firstDay = gaussEaster(2027);
-    firstDay = gaussEaster(2028);
-    firstDay = gaussEaster(2029);
+    firstDay = gaussEasterFirstWeekDay(2020);
+    firstDay = gaussEasterFirstWeekDay(2021);
+    firstDay = gaussEasterFirstWeekDay(2022);
+    firstDay = gaussEasterFirstWeekDay(2023);
+    firstDay = gaussEasterFirstWeekDay(2024);
+    firstDay = gaussEasterFirstWeekDay(2025);
+    firstDay = gaussEasterFirstWeekDay(2026);
+    firstDay = gaussEasterFirstWeekDay(2027);
+    firstDay = gaussEasterFirstWeekDay(2028);
+    firstDay = gaussEasterFirstWeekDay(2029);
     */
 
-    firstDay = gaussEaster(year);
+    /*
+    2020 - is  leap  and  the  first day of the year is Wednesday (3)
+    2021 - is not leap and the first day of the year is Fryday (5)
+    2022 - is not leap and the first day of the year is Saturday (6)
+    2023 - is not leap and the first day of the year is Sunday (7)
+    2024 - is  leap  and  the  first day of the year is Monday (1)
+    2025 - is not leap and the first day of the year is Wednesday (3)
+    2026 - is not leap and the first day of the year is Thursday (4)
+    2027 - is not leap and the first day of the year is Friday (5)
+    2028 - is  leap  and  the  first day of the year is Saturday (6)
+    2029 - is not leap and the first day of the year is Monday (1)
+    */
+
+    firstDay = gaussEasterFirstWeekDay(year);
     std::cout << "First day week day calculated: " << firstDay << std::endl;
 
     // 1. Construct the date and get the weekday
-    std::chrono::year target_year{year};
-    auto first_day = target_year / std::chrono::January / std::chrono::day{1};
-    std::chrono::weekday wd_first_day{std::chrono::sys_days{first_day}};    
-    // std::cout << "The first day of " << static_cast<int>(target_year) 
+    std::chrono::year_month_day first_day{
+        std::chrono::year{year},
+        std::chrono::January,
+        std::chrono::day{1}};
+    std::chrono::weekday wd_first_day{std::chrono::sys_days{first_day}};
+    // std::cout << "The first day of " << year
     //           << " is a " << wd_first_day << ".\n";
 
 // Create a locale variable to hold our successful locale
